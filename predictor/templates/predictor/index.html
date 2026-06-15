@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Student Prediction System</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+
+<body class="bg-light">
+
+<div class="container mt-5">
+
+    <div class="card shadow-lg p-5">
+
+        <h1 class="text-center text-primary mb-4">
+            Student Prediction System
+        </h1>
+
+        <form method="POST">
+
+            {% csrf_token %}
+
+            <div class="row">
+
+                <!-- Gender -->
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Gender</label>
+                    <select name="gender" class="form-control" required>
+                        <option value="">Select Gender</option>
+
+                        {% for item in gender_options %}
+                            <option value="{{ item }}">
+                                {{ item }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <!-- Absence Days -->
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Absence Days</label>
+                    <input type="number" name="absence_days" class="form-control" min="0" required>
+                </div>
+
+                <!-- Activities -->
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Extracurricular Activities</label>
+                    <select name="extracurricular_activities" class="form-control" required>
+                        <option value="">Select Activity</option>
+
+                        {% for item in activity_options %}
+                            <option value="{{ item }}">{{ item }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <!-- Self Study -->
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Weekly Self Study Hours</label>
+                    <input type="number" name="weekly_self_study_hours" class="form-control" min="0" required>
+                </div>
+
+                <!-- Career -->
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Career Aspiration</label>
+                    <select name="career_aspiration" class="form-control" required>
+                        <option value="">Select Career Aspiration</option>
+
+                        {% for item in career_options %}
+                            <option value="{{ item }}">{{ item }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <!-- Math -->
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Math Score</label>
+                    <input type="number" name="math_score" class="form-control" min="0" max="100" required>
+                </div>
+
+                <!-- History -->
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">History Score</label>
+                    <input type="number" name="history_score" class="form-control" min="0" max="100" required>
+                </div>
+
+                <!-- Physics -->
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Physics Score</label>
+                    <input type="number" name="physics_score" class="form-control" min="0" max="100" required>
+                </div>
+
+                <!-- Chemistry -->
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Chemistry Score</label>
+                    <input type="number" name="chemistry_score" class="form-control" min="0" max="100" required>
+                </div>
+
+                <!-- Biology -->
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Biology Score</label>
+                    <input type="number" name="biology_score" class="form-control" min="0" max="100" required>
+                </div>
+
+                <!-- English -->
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">English Score</label>
+                    <input type="number" name="english_score" class="form-control" min="0" max="100" required>
+                </div>
+
+                <!-- Geography -->
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Geography Score</label>
+                    <input type="number" name="geography_score" class="form-control" min="0" max="100" required>
+                </div>
+
+            </div>
+
+            <button type="submit" class="btn btn-success btn-lg w-100 mt-3">
+                Predict
+            </button>
+
+        </form>
+
+        <!-- ERROR -->
+        {% if error %}
+        <div class="alert alert-danger mt-4">
+            {{ error }}
+        </div>
+        {% endif %}
+
+        <!-- SINGLE RESULT -->
+        {% if result or result == 0 %}
+        <div class="card mt-4">
+
+            <div class="card-header bg-primary text-white">
+                Final Prediction Result
+            </div>
+
+            <div class="card-body">
+
+                {% if result == 1 %}
+                    <h4 class="text-success">HAS Part-Time Job</h4>
+
+                {% elif result == 0 %}
+                    <h4 class="text-danger">NO Part-Time Job</h4>
+
+                {% else %}
+                    <h4 class="text-primary">{{ result }}</h4>
+                {% endif %}
+
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- 🔥 ALL ALGORITHMS OUTPUT (NEW ADDITION) -->
+        {% if results %}
+        <div class="card mt-4">
+
+            <div class="card-header bg-dark text-white">
+                All Algorithm Predictions
+            </div>
+
+            <div class="card-body">
+
+                <table class="table table-bordered">
+
+                    <thead>
+                        <tr>
+                            <th>Algorithm</th>
+                            <th>Prediction</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for model, res in results.items %}
+                        <tr>
+                            <td>{{ model }}</td>
+                            <td>
+                                {% if res == 1 %}
+                                    <span class="text-success">HAS Part-Time Job</span>
+                                {% elif res == 0 %}
+                                    <span class="text-danger">NO Part-Time Job</span>
+                                {% else %}
+                                    {{ res }}
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- BUTTONS -->
+        <div class="mt-4 text-center">
+
+            <a href="/dashboard/" class="btn btn-primary">
+                Back to Dashboard
+            </a>
+
+            <a href="/logout/" class="btn btn-danger">
+                Logout
+            </a>
+
+        </div>
+
+    </div>
+
+</div>
+
+</body>
+</html>
